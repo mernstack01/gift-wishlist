@@ -47,6 +47,8 @@ const copy = {
     login: "Kirish",
     logout: "Chiqish",
     loginError: "Email yoki parol noto'g'ri.",
+    createError:
+      "So'rov yaratilmadi. Vercel environment variables yoki MongoDB ulanishini tekshiring.",
     heroTitle: "Sovg'a tanlovini chiroyli boshqaring",
     heroCopy:
       "Xodim uchun maxsus link yarating, javobini real database orqali saqlang va HR panelda hammasini ko'ring.",
@@ -96,6 +98,8 @@ const copy = {
     login: "Войти",
     logout: "Выйти",
     loginError: "Неверный email или пароль.",
+    createError:
+      "Заявка не создана. Проверьте environment variables в Vercel или подключение MongoDB.",
     heroTitle: "Управляйте выбором подарков красиво",
     heroCopy:
       "Создавайте персональные ссылки, сохраняйте ответы в реальной базе и контролируйте всё в HR-панели.",
@@ -163,6 +167,7 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [formError, setFormError] = useState("");
   const [requests, setRequests] = useState<GiftRequest[]>([]);
   const [employeeName, setEmployeeName] = useState("");
   const [birthday, setBirthday] = useState("");
@@ -264,6 +269,7 @@ export default function AdminPage() {
     event.preventDefault();
     if (!employeeName.trim()) return;
 
+    setFormError("");
     setBusy(true);
     const response = await fetch("/api/admin/requests", {
       method: "POST",
@@ -283,7 +289,11 @@ export default function AdminPage() {
     });
     setBusy(false);
 
-    if (!response.ok) return;
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      setFormError(data?.error === "database_unavailable" ? t.createError : "Request failed.");
+      return;
+    }
 
     setEmployeeName("");
     setBirthday("");
@@ -334,7 +344,9 @@ export default function AdminPage() {
         <form className="login-card login-premium" onSubmit={login}>
           <div className="login-top">
             <div className="brand">
-              <div className="brand-mark">V</div>
+              <div className="brand-mark brand-logo">
+                <img src="https://app.verifix.com/assets/img/logo.png" alt="Verifix" />
+              </div>
               <div>
                 <div className="brand-title">Verifix Gifts</div>
                 <div className="brand-subtitle">{t.adminPanel}</div>
@@ -381,7 +393,9 @@ export default function AdminPage() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <div className="brand-mark">V</div>
+            <div className="brand-mark brand-logo">
+              <img src="https://app.verifix.com/assets/img/logo.png" alt="Verifix" />
+            </div>
             <div>
               <div className="brand-title">Verifix Gifts</div>
               <div className="brand-subtitle">{t.subtitle}</div>
@@ -514,6 +528,7 @@ export default function AdminPage() {
                   {t.createLink}
                 </button>
               </div>
+              {formError ? <p className="error">{formError}</p> : null}
             </form>
           </section>
 

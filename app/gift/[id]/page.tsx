@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
 type Lang = "uz" | "ru";
@@ -25,6 +25,13 @@ type PublicGift = {
   alreadyResponded: boolean;
 };
 
+type Countdown = {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+};
+
 const copy = {
   uz: {
     loading: "Yuklanmoqda...",
@@ -47,6 +54,11 @@ const copy = {
     already: "Javob allaqachon qabul qilingan",
     thanks: "Rahmat, javob qabul qilindi!",
     successCopy: "HR jamoasi tanlovingizni ko'radi va sovg'ani tayyorlaydi.",
+    countdownTitle: "Tug'ilgan kungacha qolgan vaqt",
+    days: "kun",
+    hours: "soat",
+    minutes: "daqiqa",
+    seconds: "soniya",
     language: "Til",
     theme: "Mode",
     dark: "Dark",
@@ -73,6 +85,11 @@ const copy = {
     already: "Ответ уже принят",
     thanks: "Спасибо, ответ принят!",
     successCopy: "HR-команда увидит ваш выбор и подготовит подарок.",
+    countdownTitle: "До дня рождения осталось",
+    days: "дней",
+    hours: "часов",
+    minutes: "минут",
+    seconds: "секунд",
     language: "Язык",
     theme: "Тема",
     dark: "Dark",
@@ -84,6 +101,45 @@ function formatMoney(value: number | undefined, lang: Lang) {
   const locale = lang === "ru" ? "ru-RU" : "uz-UZ";
   const suffix = lang === "ru" ? " сум" : " so'm";
   return new Intl.NumberFormat(locale).format(value || 0) + suffix;
+}
+
+function getCountdown(birthday?: string): Countdown | null {
+  if (!birthday) return null;
+
+  const parts = birthday.split("-").map(Number);
+  if (parts.length < 3 || parts.some(Number.isNaN)) return null;
+
+  const now = new Date();
+  const [, month, day] = parts;
+  let nextBirthday = new Date(
+    now.getFullYear(),
+    month - 1,
+    day,
+    0,
+    0,
+    0,
+    0
+  );
+
+  if (nextBirthday.getTime() <= now.getTime()) {
+    nextBirthday = new Date(
+      now.getFullYear() + 1,
+      month - 1,
+      day,
+      0,
+      0,
+      0,
+      0
+    );
+  }
+
+  const diff = Math.max(0, nextBirthday.getTime() - now.getTime());
+  const days = Math.floor(diff / 86_400_000);
+  const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+  const minutes = Math.floor((diff % 3_600_000) / 60_000);
+  const seconds = Math.floor((diff % 60_000) / 1000);
+
+  return { days, hours, minutes, seconds };
 }
 
 export default function GiftPage() {
@@ -100,6 +156,7 @@ export default function GiftPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [countdown, setCountdown] = useState<Countdown | null>(null);
 
   useEffect(() => {
     const savedLang = window.localStorage.getItem("verifix-lang");
@@ -126,6 +183,18 @@ export default function GiftPage() {
       })
       .catch(() => setNotFound(true));
   }, [params.id]);
+
+  useEffect(() => {
+    if (!data?.request.birthday || (!done && !data.alreadyResponded)) {
+      setCountdown(null);
+      return;
+    }
+
+    const tick = () => setCountdown(getCountdown(data.request.birthday));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [data?.request.birthday, data?.alreadyResponded, done]);
 
   function toggleLang() {
     setLang((current) => (current === "uz" ? "ru" : "uz"));
@@ -207,14 +276,57 @@ export default function GiftPage() {
   }
 
   const disabled = data.alreadyResponded || done;
+  const showCelebration = done;
+  const countdownItems = countdown
+    ? [
+        { label: t.days, value: countdown.days },
+        { label: t.hours, value: countdown.hours },
+        { label: t.minutes, value: countdown.minutes },
+        { label: t.seconds, value: countdown.seconds }
+      ]
+    : [];
 
   return (
     <main className={`gift-page ${theme}`}>
+      {showCelebration ? (
+        <div className="celebration-layer" aria-hidden="true">
+          {Array.from({ length: 36 }).map((_, index) => (
+            <span
+              className="confetti-piece"
+              key={`confetti-${index}`}
+              style={
+                {
+                  "--x": `${(index * 37) % 100}%`,
+                  "--delay": `${(index % 12) * 0.12}s`,
+                  "--duration": `${2.8 + (index % 5) * 0.38}s`,
+                  "--spin": `${index % 2 === 0 ? 1 : -1}`
+                } as CSSProperties
+              }
+            />
+          ))}
+          {Array.from({ length: 7 }).map((_, index) => (
+            <span
+              className="firework"
+              key={`firework-${index}`}
+              style={
+                {
+                  "--fx": `${12 + ((index * 14) % 76)}%`,
+                  "--fy": `${18 + ((index * 19) % 38)}%`,
+                  "--delay": `${index * 0.38}s`
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+      ) : null}
+
       <section className="gift-hero">
         <div className="gift-hero-inner">
           <div className="gift-nav">
             <div className="brand">
-              <div className="brand-mark">V</div>
+              <div className="brand-mark brand-logo">
+                <img src="https://app.verifix.com/assets/img/logo.png" alt="Verifix" />
+              </div>
               <div>
                 <div className="brand-title">Verifix Gifts</div>
                 <div className="brand-subtitle">{t.kicker}</div>
@@ -248,6 +360,23 @@ export default function GiftPage() {
               <div className="success-mark">✓</div>
               <h2 className="panel-title">{data.alreadyResponded ? t.already : t.thanks}</h2>
               <p className="panel-copy">{t.successCopy}</p>
+              {countdownItems.length ? (
+                <div className="countdown-panel">
+                  <div className="countdown-title">{t.countdownTitle}</div>
+                  <div className="countdown-grid">
+                    {countdownItems.map((item) => (
+                      <div className="countdown-unit" key={item.label}>
+                        <strong>
+                          {item.value < 10 && item.label !== t.days
+                            ? `0${item.value}`
+                            : item.value}
+                        </strong>
+                        <span>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : (
             <form onSubmit={submit}>

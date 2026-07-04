@@ -22,12 +22,17 @@ export async function GET() {
   const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
-  await connectMongo();
-  const requests = await GiftRequest.find({})
-    .sort({ createdAt: -1 })
-    .lean();
+  try {
+    await connectMongo();
+    const requests = await GiftRequest.find({})
+      .sort({ createdAt: -1 })
+      .lean();
 
-  return NextResponse.json({ requests });
+    return NextResponse.json({ requests });
+  } catch (error) {
+    console.error("Failed to load gift requests", error);
+    return NextResponse.json({ error: "database_unavailable" }, { status: 500 });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -39,20 +44,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
   }
 
-  await connectMongo();
+  try {
+    await connectMongo();
 
-  let publicId = createPublicId();
-  while (await GiftRequest.exists({ publicId })) {
-    publicId = createPublicId();
+    let publicId = createPublicId();
+    while (await GiftRequest.exists({ publicId })) {
+      publicId = createPublicId();
+    }
+
+    const doc = await GiftRequest.create({
+      publicId,
+      employeeName: parsed.data.employeeName,
+      birthday: parsed.data.birthday || undefined,
+      budget: parsed.data.budget,
+      options: parsed.data.options
+    });
+
+    return NextResponse.json({ request: doc }, { status: 201 });
+  } catch (error) {
+    console.error("Failed to create gift request", error);
+    return NextResponse.json({ error: "database_unavailable" }, { status: 500 });
   }
-
-  const doc = await GiftRequest.create({
-    publicId,
-    employeeName: parsed.data.employeeName,
-    birthday: parsed.data.birthday || undefined,
-    budget: parsed.data.budget,
-    options: parsed.data.options
-  });
-
-  return NextResponse.json({ request: doc }, { status: 201 });
 }

@@ -156,7 +156,7 @@ a {
 }
 
 .brand-mark {
-  width: 44px;
+  width: 46px;
   height: 44px;
   border-radius: 14px;
   display: grid;
@@ -165,6 +165,24 @@ a {
   font-weight: 900;
   background: linear-gradient(135deg, var(--brand-strong), var(--brand-soft));
   box-shadow: 0 14px 32px rgba(124, 58, 237, 0.34);
+  overflow: hidden;
+}
+
+.brand-logo {
+  width: 118px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.light .brand-logo {
+  background: #ffffff;
+}
+
+.brand-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .brand-title {
@@ -759,6 +777,8 @@ a {
 .success {
   text-align: center;
   padding: 40px 20px;
+  position: relative;
+  z-index: 1;
 }
 
 .success-mark {
@@ -773,6 +793,112 @@ a {
   font-weight: 900;
   background: linear-gradient(135deg, var(--mint), var(--brand-soft));
   box-shadow: 0 16px 38px rgba(16, 185, 129, 0.28);
+  animation: success-pop 0.58s cubic-bezier(0.2, 0.9, 0.2, 1.35);
+}
+
+.countdown-panel {
+  margin: 24px auto 0;
+  max-width: 520px;
+  border: 1px solid var(--local-line);
+  border-radius: 8px;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(168, 85, 247, 0.22), transparent 12rem),
+    color-mix(in srgb, var(--local-panel-soft) 82%, transparent);
+}
+
+.countdown-title {
+  color: var(--local-muted);
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.countdown-unit {
+  min-height: 78px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 1px solid var(--local-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--local-panel-solid) 72%, transparent);
+}
+
+.countdown-unit strong {
+  color: var(--brand-soft);
+  font-size: clamp(24px, 8vw, 36px);
+  line-height: 1;
+}
+
+.countdown-unit span {
+  color: var(--local-muted);
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.celebration-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 9px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: 0;
+  background: hsl(calc(35 + var(--spin) * 120), 92%, 62%);
+  animation: confetti-fall var(--duration) linear var(--delay) 2;
+}
+
+.confetti-piece:nth-child(3n) {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.confetti-piece:nth-child(4n) {
+  background: #fbbf24;
+}
+
+.confetti-piece:nth-child(5n) {
+  background: #38bdf8;
+}
+
+.firework {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  opacity: 0;
+  color: #ffffff;
+  box-shadow:
+    0 -42px 0 0 #ffffff,
+    30px -30px 0 0 #a855f7,
+    42px 0 0 0 #fbbf24,
+    30px 30px 0 0 #10b981,
+    0 42px 0 0 #38bdf8,
+    -30px 30px 0 0 #f472b6,
+    -42px 0 0 0 #ffffff,
+    -30px -30px 0 0 #f97316;
+  animation: firework-burst 1.45s ease-out var(--delay) 4;
 }
 
 .error {
@@ -780,6 +906,53 @@ a {
   font-size: 14px;
   font-weight: 800;
   margin: 8px 0 0;
+}
+
+@keyframes success-pop {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--spin) * 80px), 110vh, 0) rotate(calc(var(--spin) * 720deg));
+  }
+}
+
+@keyframes firework-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+    filter: blur(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+    filter: blur(1px);
+  }
 }
 
 .hero-gift {
