@@ -49,6 +49,12 @@ const copy = {
     loginError: "Email yoki parol noto'g'ri.",
     createError:
       "So'rov yaratilmadi. Vercel environment variables yoki MongoDB ulanishini tekshiring.",
+    missingEnv:
+      "Vercel'da MongoDB env topilmadi yoki deployment envsiz ishlayapti. Redeploy qiling.",
+    mongoAuthFailed: "MongoDB user yoki password noto'g'ri.",
+    mongoNetworkFailed:
+      "MongoDB Atlas Network Access Vercel serverini bloklayapti. 0.0.0.0/0 qo'shing.",
+    mongoDnsFailed: "MongoDB connection string hosti topilmadi. MONGODB_URI ni tekshiring.",
     heroTitle: "Sovg'a tanlovini chiroyli boshqaring",
     heroCopy:
       "Xodim uchun maxsus link yarating, javobini real database orqali saqlang va HR panelda hammasini ko'ring.",
@@ -100,6 +106,12 @@ const copy = {
     loginError: "Неверный email или пароль.",
     createError:
       "Заявка не создана. Проверьте environment variables в Vercel или подключение MongoDB.",
+    missingEnv:
+      "MongoDB env не найден в Vercel или текущий deployment запущен без env. Сделайте redeploy.",
+    mongoAuthFailed: "Неверный MongoDB user или password.",
+    mongoNetworkFailed:
+      "MongoDB Atlas Network Access блокирует сервер Vercel. Добавьте 0.0.0.0/0.",
+    mongoDnsFailed: "Хост MongoDB connection string не найден. Проверьте MONGODB_URI.",
     heroTitle: "Управляйте выбором подарков красиво",
     heroCopy:
       "Создавайте персональные ссылки, сохраняйте ответы в реальной базе и контролируйте всё в HR-панели.",
@@ -291,7 +303,19 @@ export default function AdminPage() {
 
     if (!response.ok) {
       const data = await response.json().catch(() => null);
-      setFormError(data?.error === "database_unavailable" ? t.createError : "Request failed.");
+      if (data?.error === "database_unavailable") {
+        const diagnostics = await fetch("/api/admin/diagnostics")
+          .then((res) => res.json())
+          .catch(() => null);
+
+        if (diagnostics?.error === "missing_mongodb_uri") setFormError(t.missingEnv);
+        else if (diagnostics?.error === "mongo_auth_failed") setFormError(t.mongoAuthFailed);
+        else if (diagnostics?.error === "mongo_network_failed") setFormError(t.mongoNetworkFailed);
+        else if (diagnostics?.error === "mongo_dns_failed") setFormError(t.mongoDnsFailed);
+        else setFormError(t.createError);
+      } else {
+        setFormError("Request failed.");
+      }
       return;
     }
 
