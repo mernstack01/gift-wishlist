@@ -324,9 +324,7 @@ export default function GiftPage() {
         <div className="gift-hero-inner">
           <div className="gift-nav">
             <div className="brand">
-              <div className="brand-mark brand-logo">
-                <img src="https://app.verifix.com/assets/img/logo.png" alt="Verifix" />
-              </div>
+              <div className="brand-mark">V</div>
               <div>
                 <div className="brand-title">Verifix Gifts</div>
                 <div className="brand-subtitle">{t.kicker}</div>

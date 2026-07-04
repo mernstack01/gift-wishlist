@@ -344,9 +344,7 @@ export default function AdminPage() {
         <form className="login-card login-premium" onSubmit={login}>
           <div className="login-top">
             <div className="brand">
-              <div className="brand-mark brand-logo">
-                <img src="https://app.verifix.com/assets/img/logo.png" alt="Verifix" />
-              </div>
+              <div className="brand-mark">V</div>
               <div>
                 <div className="brand-title">Verifix Gifts</div>
                 <div className="brand-subtitle">{t.adminPanel}</div>
@@ -393,9 +391,7 @@ export default function AdminPage() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <div className="brand-mark brand-logo">
-              <img src="https://app.verifix.com/assets/img/logo.png" alt="Verifix" />
-            </div>
+            <div className="brand-mark">V</div>
             <div>
               <div className="brand-title">Verifix Gifts</div>
               <div className="brand-subtitle">{t.subtitle}</div>

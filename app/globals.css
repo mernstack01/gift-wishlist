@@ -156,7 +156,7 @@ a {
 }
 
 .brand-mark {
-  width: 46px;
+  width: 44px;
   height: 44px;
   border-radius: 14px;
   display: grid;
@@ -165,24 +165,6 @@ a {
   font-weight: 900;
   background: linear-gradient(135deg, var(--brand-strong), var(--brand-soft));
   box-shadow: 0 14px 32px rgba(124, 58, 237, 0.34);
-  overflow: hidden;
-}
-
-.brand-logo {
-  width: 118px;
-  padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.94);
-}
-
-.light .brand-logo {
-  background: #ffffff;
-}
-
-.brand-logo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
 }
 
 .brand-title {
